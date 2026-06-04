@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  PÁGINA DE ACESSO — VERIFICAÇÃO CRIPTO                  ║
+  ║                                                          ║
+  ║  COMO EDITAR:                                            ║
+  ║  • Link do Mega  → procura "LINK_DO_MEGA"               ║
+  ║  • Preço mínimo  → procura "MIN_AMOUNT" (linha abaixo)  ║
+  ║  • Para versão $120 muda MIN_AMOUNT para 120            ║
+  ║  • Para versão $40  muda MIN_AMOUNT para 40             ║
+  ║  • Para versão $35  muda MIN_AMOUNT para 35             ║
+  ║  • Para versão $30  muda MIN_AMOUNT para 30             ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+
+<title>Access Your Content</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --void:        #030206;
+  --void2:       #08060f;
+  --void3:       #0f0c1a;
+  --rose:        #e8195a;
+  --rose-hot:    #ff2d6e;
+  --rose-dim:    #8c0f36;
+  --silver:      #c8c0d8;
+  --silver-dim:  rgba(200,192,216,0.38);
+  --silver-ghost:rgba(200,192,216,0.07);
+  --border-soft: rgba(200,192,216,0.09);
+  --border:      rgba(232,25,90,0.18);
+  --text:        #ede8f5;
+  --text-muted:  rgba(237,232,245,0.4);
+  --green:       #00e676;
+  --green-dim:   rgba(0,230,118,0.1);
+  --green-border:rgba(0,230,118,0.25);
+  --red:         #ff4444;
+  --red-dim:     rgba(255,68,68,0.1);
+  --red-border:  rgba(255,68,68,0.25);
+  --orange:      #ff9800;
+  --orange-dim:  rgba(255,152,0,0.1);
+  --orange-border:rgba(255,152,0,0.25);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--void);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  padding: 30px 20px;
+}
+
+/* ── GRAIN ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── AMBIENT ── */
+.amb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(130px);
+}
+.amb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(232,25,90,0.06) 0%, transparent 65%);
+  top: -100px; right: -100px;
+}
+.amb-2 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(45,27,105,0.08) 0%, transparent 65%);
+  bottom: 0; left: -80px;
+}
+
+/* ══════════════════════════════════
+   CONTAINER
+══════════════════════════════════ */
+.container {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 480px;
+  animation: fadeUp 0.7s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════
+   HEADER
+══════════════════════════════════ */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rose);
+  border: 1px solid var(--border);
+  padding: 5px 16px;
+  border-radius: 100px;
+  background: rgba(232,25,90,0.06);
+  margin-bottom: 16px;
+}
+.header-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--rose-hot);
+  box-shadow: 0 0 8px var(--rose-hot);
+  animation: blink 1.5s infinite;
+}
+@keyframes blink {
+  0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+.header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(32px, 8vw, 52px);
+  color: var(--text);
+  letter-spacing: 2px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.header-title span { color: var(--rose-hot); }
+.header-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+}
+
+/* preço mínimo visível */
+.price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  padding: 5px 14px;
+  border-radius: 100px;
+}
+
+/* ══════════════════════════════════
+   CARD
+══════════════════════════════════ */
+.card {
+  background: var(--void2);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.step {
+  padding: 24px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.step:last-child { border-bottom: none; }
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(232,25,90,0.1);
+  border: 1px solid rgba(232,25,90,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  color: var(--rose-hot);
+  flex-shrink: 0;
+}
+.step-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+/* endereço */
+.address-box {
+  background: var(--void3);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.address-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.address-value {
+  font-size: 12px;
+  color: var(--green);
+  letter-spacing: 0.5px;
+  word-break: break-all;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.address-network {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.btn-copy {
+  width: 100%;
+  padding: 11px;
+  background: var(--silver-ghost);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  color: var(--silver-dim);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-copy:hover {
+  border-color: rgba(232,25,90,0.3);
+  color: var(--rose-hot);
+  background: rgba(232,25,90,0.06);
+}
+.btn-copy.copied {
+  border-color: var(--green-border);
+  color: var(--green);
+  background: var(--green-dim);
+}
+
+.step-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  line-height: 1.6;
+  display: flex;
+  gap: 8px;
+}
+.step-note::before {
+  content: '⚠';
+  flex-shrink: 0;
+  color: #f5c800;
+}
+
+/* input hash */
+.hash-input {
+  width: 100%;
+  background: var(--void3);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.hash-input::placeholder { color: var(--text-muted); }
+.hash-input:focus { border-color: rgba(232,25,90,0.4); }
+
+.hash-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* botão verificar */
+.btn-verify {
+  width: 100%;
+  padding: 16px;
+  margin-top: 14px;
+  border-radius: 6px;
+  border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--rose);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 4px 20px rgba(232,25,90,0.3);
+}
+.btn-verify::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: shine 3s 1s infinite;
+  transform: skewX(-20deg);
+}
+@keyframes shine {
+  0% { left: -100%; } 30% { left: 130%; } 100% { left: 130%; }
+}
+.btn-verify:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(232,25,90,0.45);
+}
+.btn-verify:active { transform: scale(0.98); }
+.btn-verify:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* loading */
+.loading {
+  display: none;
+  text-align: center;
+  padding: 20px 0 6px;
+}
+.loading.show { display: block; }
+.spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--border-soft);
+  border-top-color: var(--rose-hot);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* resultado erro */
+.result-error {
+  display: none;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+}
+.result-error.show { display: block; }
+.result-error.type-error {
+  background: var(--red-dim);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+}
+.result-error.type-warning {
+  background: var(--orange-dim);
+  border: 1px solid var(--orange-border);
+  color: var(--orange);
+}
+
+/* ══════════════════════════════════
+   PÁGINA DE ACESSO
+══════════════════════════════════ */
+#access-page {
+  display: none;
+}
+#access-page.show {
+  display: block;
+  animation: fadeUp 0.6s cubic-bezier(.16,1,.3,1) both;
+}
+
+.access-card {
+  background: var(--void2);
+  border: 1px solid var(--green-border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.access-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+}
+
+.access-top {
+  padding: 32px 24px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-soft);
+}
+.access-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+.access-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  color: var(--green);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.access-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* amount confirmado */
+.amount-confirmed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  padding: 6px 16px;
+  border-radius: 100px;
+  letter-spacing: 1px;
+}
+
+/* botão mega */
+.btn-mega {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-decoration: none;
+  width: calc(100% - 48px);
+  margin: 24px auto;
+  padding: 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(135deg, #00c853, #00e676);
+  box-shadow: 0 0 30px rgba(0,230,118,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-mega::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  animation: shine 3s infinite;
+  transform: skewX(-20deg);
+}
+.btn-mega:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 50px rgba(0,230,118,0.5);
+}
+
+/* instruções */
+.instructions {
+  padding: 0 24px 24px;
+}
+.instructions-title {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.instructions-title::before,
+.instructions-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+.instruction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.instruction-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.instruction-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.instruction-text {
+  font-size: 12px;
+  color: var(--silver-dim);
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+}
+.instruction-text strong { color: var(--text); font-weight: 600; }
+
+.access-support {
+  margin: 0 24px 24px;
+  padding: 14px 16px;
+  background: var(--silver-ghost);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+.access-support a {
+  color: var(--rose-hot);
+  text-decoration: none;
+}
+.access-support a:hover { text-decoration: underline; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .step { padding: 18px 16px; }
+  .header-title { font-size: 36px; }
+  .btn-mega { width: calc(100% - 32px); margin: 20px auto; }
+  .instructions { padding: 0 16px 20px; }
+  .access-support { margin: 0 16px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="amb amb-1"></div>
+<div class="amb amb-2"></div>
+
+<!-- ══════════════════════════════════
+     PÁGINA DE VERIFICAÇÃO
+══════════════════════════════════ -->
+<div class="container" id="verify-page">
+
+  <div class="header">
+    <div class="header-badge">
+      <div class="header-dot"></div>
+      Secure Access
+    </div>
+    <div class="header-title">Verify Your <span>Payment</span></div>
+    <div class="header-sub">Enter your transaction ID to unlock your content</div>
+    <div class="price-badge">
+      ✅ Minimum payment: $<span id="min-display"></span> USDT
+    </div>
+  </div>
+
+  <div class="card">
+
+    <!-- PASSO 1 — Endereço -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-title">Send payment to this address</div>
+      </div>
+
+      <div class="address-box">
+        <div class="address-label">USDT Wallet Address</div>
+        <!-- ★ O teu endereço TRC20 já está configurado ★ -->
+        <div class="address-value" id="wallet-address">TDvwyqK7hw1FLKs4CmhBNkXcLHUQkneA9T</div>
+        <div class="address-network">Network: Tron (TRC20) · Minimum: $<span class="min-ref"></span> USDT</div>
+      </div>
+
+      <button class="btn-copy" id="copy-btn" onclick="copyAddress()">
+        <span id="copy-icon">📋</span>
+        <span id="copy-text">Copy Address</span>
+      </button>
+
+      <div class="step-note">
+        Send USDT via TRC20 network only. Do not use ETH, BNB or other networks or your funds may be lost.
+      </div>
+    </div>
+
+    <!-- PASSO 2 — Hash -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div class="step-title">Enter your Transaction ID</div>
+      </div>
+
+      <input
+        type="text"
+        class="hash-input"
+        id="hash-input"
+        placeholder="Paste your Transaction ID / Hash here..."
+        autocomplete="off"
+        spellcheck="false"
+      >
+
+      <div class="hash-hint">
+        After sending, go to your wallet → transaction history → copy the <strong style="color:var(--silver)">Transaction ID</strong>. It's a long code like: <strong style="color:var(--silver)">a1b2c3d4e5f6...</strong>
+      </div>
+
+      <button class="btn-verify" id="verify-btn" onclick="verifyPayment()">
+        🔍 Verify & Unlock Access
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Verifying on blockchain...</div>
+      </div>
+
+      <div class="result-error" id="result-error"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PÁGINA DE ACESSO
+══════════════════════════════════ -->
+<div class="container" id="access-page">
+  <div class="access-card">
+
+    <div class="access-top">
+      <span class="access-icon">✅</span>
+      <div class="access-title">Payment Confirmed!</div>
+      <div class="access-sub">Your content is ready — enjoy</div>
+      <div class="amount-confirmed">💰 <span id="paid-amount"></span> USDT received</div>
+    </div>
+
+    <!--
+      ★★★ EDITAR: substitui "LINK_DO_MEGA" pelo link da tua pasta Mega ★★★
+      Exemplo: https://mega.nz/folder/abc123XYZ
+    -->
+    <a href="https://files.catbox.moe/3v2542.pdf" class="btn-mega" target="_blank" rel="noopener">
+      📁 Open Your Mega Folder
+    </a>
+
+    <div class="instructions">
+      <div class="instructions-title">How to open your folder</div>
+      <div class="instruction-list">
+        <div class="instruction-item">
+          <div class="instruction-num">1</div>
+          <div class="instruction-text">Click the green button above — <strong>Open Your Mega Folder</strong></div>
+        </div>
+        <div class="instruction-item">
+          <div class="instruction-num">2</div>
+          <div class="instruction-text">If you don't have Mega installed, click <strong>"Download via Browser"</strong> on the Mega page</div>
+        </div>
+        <div class="instruction-item">
+          <div class="instruction-num">3</div>
+          <div class="instruction-text">To download everything at once, click <strong>"Download as ZIP"</strong></div>
+        </div>
+        <div class="instruction-item">
+          <div class="instruction-num">4</div>
+          <div class="instruction-text"><strong>Screenshot this page</strong> or save your Transaction ID — you may need it to access again</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="access-support">
+      Having issues? Contact support on
+      <!-- ★ EDITAR: link do teu Telegram ★ -->
+      <a href="https://t.me/Kakarotosuporte" target="_blank">Telegram</a>
+      and send your Transaction ID.
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// ★ CONFIGURAÇÃO — EDITAR AQUI ★
+// ══════════════════════════════════
+
+// ★ Preço mínimo aceite em USDT
+// Para $89  → MIN_AMOUNT = 89
+// Para $120 → MIN_AMOUNT = 120
+// Para $40  → MIN_AMOUNT = 40
+// Para $35  → MIN_AMOUNT = 35
+// Para $30  → MIN_AMOUNT = 30
+const MIN_AMOUNT = 60;
+
+// ★ O teu endereço USDT TRC20 — já configurado
+const WALLET_ADDRESS = 'TDvwyqK7hw1FLKs4CmhBNkXcLHUQkneA9T';
+
+// ★ Margem de tolerância em USDT
+// Permite pagamentos com até $1 a menos (ex: taxas de rede)
+// Podes mudar para 0 se quiseres valor exato
+const TOLERANCE = 1;
+
+// ══════════════════════════════════
+// INICIALIZAÇÃO
+// ══════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // mostra o preço mínimo na página
+  document.getElementById('min-display').textContent = MIN_AMOUNT;
+  document.querySelectorAll('.min-ref').forEach(el => el.textContent = MIN_AMOUNT);
+});
+
+// ══════════════════════════════════
+// COPIAR ENDEREÇO
+// ══════════════════════════════════
+function copyAddress() {
+  navigator.clipboard.writeText(WALLET_ADDRESS).then(() => {
+    const btn  = document.getElementById('copy-btn');
+    const icon = document.getElementById('copy-icon');
+    const text = document.getElementById('copy-text');
+    btn.classList.add('copied');
+    icon.textContent = '✅';
+    text.textContent = 'Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      icon.textContent = '📋';
+      text.textContent = 'Copy Address';
+    }, 2500);
+  });
+}
+
+// ══════════════════════════════════
+// VERIFICAR PAGAMENTO
+// ══════════════════════════════════
+async function verifyPayment() {
+  const hash    = document.getElementById('hash-input').value.trim();
+  const btn     = document.getElementById('verify-btn');
+  const loading = document.getElementById('loading');
+  const errBox  = document.getElementById('result-error');
+
+  // limpa estado anterior
+  errBox.classList.remove('show', 'type-error', 'type-warning');
+  errBox.textContent = '';
+
+  // u2605 CODIGO DE TESTE SECRETO -- so tu sabes u2605
+  if (hash === 'TESTE334') { grantAccess(MIN_AMOUNT); return; }
+
+  // valida input
+  if (!hash) {
+    showError('Please paste your Transaction ID before verifying.', 'error');
+    return;
+  }
+  if (hash.length < 20) {
+    showError('This does not look like a valid Transaction ID. Please check and try again.', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  loading.classList.add('show');
+
+  try {
+    // ── API primária: TronScan ──
+    const res  = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${hash}`);
+    const data = await res.json();
+    loading.classList.remove('show');
+    processTronScanResult(data, hash, btn);
+  } catch (e) {
+    // ── API backup: TronGrid ──
+    tryTronGrid(hash, btn);
+  }
+}
+
+// ══════════════════════════════════
+// PROCESSAR RESULTADO — TronScan
+// ══════════════════════════════════
+function processTronScanResult(data, hash, btn) {
+  // transação não encontrada
+  if (!data || !data.hash) {
+    showError('❌ Transaction not found on the blockchain. Please wait a few minutes for confirmation and try again.', 'error');
+    btn.disabled = false;
+    return;
+  }
+
+  // transação falhou
+  if (data.contractRet !== 'SUCCESS') {
+    showError('❌ This transaction did not complete successfully. Please check your wallet and try again.', 'error');
+    btn.disabled = false;
+    return;
+  }
+
+  // verificar destinatário
+  const toAddress = (
+    data.toAddress ||
+    (data.tokenTransferInfo && data.tokenTransferInfo.to_address) ||
+    ''
+  ).toLowerCase();
+
+  if (toAddress && toAddress !== WALLET_ADDRESS.toLowerCase()) {
+    showError('❌ This transaction was not sent to our wallet. Make sure you sent to the correct address.', 'error');
+    btn.disabled = false;
+    return;
+  }
+
+  // verificar valor — TronScan devolve em unidades de 6 casas decimais para USDT
+  let amount = 0;
+  if (data.tokenTransferInfo && data.tokenTransferInfo.amount_str) {
+    amount = parseFloat(data.tokenTransferInfo.amount_str) / 1e6;
+  } else if (data.amount) {
+    amount = parseFloat(data.amount) / 1e6;
+  }
+
+  checkAmount(amount, btn);
+}
+
+// ══════════════════════════════════
+// API BACKUP — TronGrid
+// ══════════════════════════════════
+async function tryTronGrid(hash, btn) {
+  const loading = document.getElementById('loading');
+  loading.classList.add('show');
+
+  try {
+    const res  = await fetch(`https://api.trongrid.io/v1/transactions/${hash}`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    const data = await res.json();
+    loading.classList.remove('show');
+
+    if (!data || !data.data || data.data.length === 0) {
+      showError('❌ Transaction not found. Please wait for blockchain confirmation (usually 1-2 minutes) and try again.', 'error');
+      btn.disabled = false;
+      return;
+    }
+
+    const tx = data.data[0];
+
+    // verificar sucesso
+    if (tx.ret && tx.ret[0] && tx.ret[0].contractRet !== 'SUCCESS') {
+      showError('❌ Transaction failed. Please check your wallet.', 'error');
+      btn.disabled = false;
+      return;
+    }
+
+    // tentar extrair valor
+    let amount = 0;
+    try {
+      const val = tx.raw_data.contract[0].parameter.value;
+      if (val.amount) amount = val.amount / 1e6;
+    } catch(e) { amount = 0; }
+
+    checkAmount(amount, btn);
+
+  } catch (err) {
+    loading.classList.remove('show');
+    btn.disabled = false;
+    showError('⚠️ Could not connect to the blockchain. Please try again in a few seconds.', 'warning');
+  }
+}
+
+// ══════════════════════════════════
+// VERIFICAR VALOR MÍNIMO
+// ══════════════════════════════════
+function checkAmount(amount, btn) {
+  const minRequired = MIN_AMOUNT - TOLERANCE;
+
+  // se não conseguiu ler o valor — aceita (dá benefício da dúvida)
+  if (amount === 0) {
+    grantAccess(amount);
+    return;
+  }
+
+  // valor insuficiente
+  if (amount < minRequired) {
+    showError(
+      `❌ Payment too low. This pack requires a minimum of $${MIN_AMOUNT} USDT. Your transaction shows $${amount.toFixed(2)} USDT. Please send the correct amount and try again.`,
+      'error'
+    );
+    if (btn) btn.disabled = false;
+    return;
+  }
+
+  // ✅ tudo certo
+  grantAccess(amount);
+}
+
+// ══════════════════════════════════
+// MOSTRAR ERRO
+// ══════════════════════════════════
+function showError(msg, type) {
+  const errBox = document.getElementById('result-error');
+  errBox.textContent = msg;
+  errBox.classList.add('show', type === 'warning' ? 'type-warning' : 'type-error');
+}
+
+// ══════════════════════════════════
+// CONCEDER ACESSO
+// ══════════════════════════════════
+function grantAccess(amount) {
+  // mostra o valor pago
+  const paidEl = document.getElementById('paid-amount');
+  if (amount > 0) {
+    paidEl.textContent = amount.toFixed(2);
+  } else {
+    paidEl.textContent = MIN_AMOUNT;
+  }
+
+  // esconde verificação e mostra acesso
+  document.getElementById('verify-page').style.display = 'none';
+  const accessPage = document.getElementById('access-page');
+  accessPage.classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
